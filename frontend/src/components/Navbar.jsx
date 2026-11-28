@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import assets from '../assets/assets_frontend/assets'    
 import { NavLink,useNavigate } from 'react-router-dom'
+import { AppContext } from '../Context/AppContext';
 
 
 
@@ -8,7 +9,13 @@ const Navbar = () => {
 
   const navigate = useNavigate();
   const [showMenu ,setshowMenu] =useState(false)
-  const [token , settoken] = useState(true)
+  const {token ,settoken} = useContext(AppContext);
+
+   const logout = () =>{
+    settoken(false)
+    localStorage.removeItem('token')
+   }
+
 
   return (
     <div className=' flex items-center justify-between text-sm py-4 mb-5   border-b border-b-gray-400' >
@@ -45,7 +52,7 @@ const Navbar = () => {
               <div className='min-w-48 bg-stone-100 rounded flex flex-col gap-4 p-4'>
               <p onClick={()=>navigate('/my-profile')} className='hover:text-black cursor-pointer'> My Profile</p>
               <p onClick={()=>navigate('/my-appointment')} className='hover:text-black cursor-pointer'>My Appointment</p>
-              <p onClick={()=>settoken(false)} className='hover:text-black cursor-pointer'>Logout</p>
+              <p onClick={logout} className='hover:text-black cursor-pointer'>Logout</p>
             </div>
             </div>
           </div>

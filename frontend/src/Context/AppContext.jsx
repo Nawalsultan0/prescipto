@@ -16,9 +16,10 @@ const AppContextProvider =(props)=>{
  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
  const [doctors, setdoctors] = useState([])
+ const [token, settoken] = useState(localStorage.getItem('token')?localStorage.getItem('token'):false);
 
 const value ={
-        doctors, currency, backendUrl,
+        doctors, currency, backendUrl,token, settoken
     }
 
 
