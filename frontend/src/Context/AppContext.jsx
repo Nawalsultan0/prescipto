@@ -17,10 +17,28 @@ const AppContextProvider =(props)=>{
 
  const [doctors, setdoctors] = useState([])
  const [token, settoken] = useState(localStorage.getItem('token')?localStorage.getItem('token'):false);
-
-const value ={
-        doctors, currency, backendUrl,token, settoken
+   
+ //store the user data 
+ const [userData, setuserData] = useState(false)
+ 
+ const loadUserProfileData = async () => {
+   try {
+    
+    const {data} = await axios.get( backendUrl + '/api/user/get-profile', {headers:{token}}  )
+    if(data.success){
+        setuserData(data.userData)
+    }else{
+        toast.error(data.message)
     }
+
+   } catch (error) {
+    console.log(error);
+    toast.error(error.message)
+   } 
+  }
+
+
+
 
 
 
@@ -40,12 +58,31 @@ const value ={
   }
   }
 
+
+  
+ 
     useEffect(() => {
       
     getDoctorsData();
       
     }, [])
+
+
+    useEffect(() => {
+      
+    if(token){
+      loadUserProfileData();
+    }else{
+        setuserData(false)
+    }
+      
+    }, [token])
     
+           const value ={
+        doctors, currency, backendUrl,token, settoken, userData, setuserData, loadUserProfileData, getDoctorsData, 
+    }
+
+
 
    return(
     <AppContext.Provider value={value}>

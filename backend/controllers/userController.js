@@ -2,8 +2,10 @@
 import validator from 'validator';
 import bcrypt from 'bcrypt';
 import userModel from '../models/userModel.js';
+import doctorModel from '../models/doctorModel.js';
 import jwt from 'jsonwebtoken';
 import {v2 as  cloudinary} from 'cloudinary'
+import appointmentModel from '../models/appointmentModel.js';
 
 ///api to register user
 
@@ -137,4 +139,63 @@ const updateProfile = async (req,res) => {
 }
 
 
-export {registerUser, loginUser, getProfile, updateProfile  };
+///api to book appointment
+const bookAppointment = async (req,res) => {
+    try {
+        const { docId,  slotDate, slotTime}=req.body;
+        const userId = req.userId;
+         
+        const docData = await doctorModel.findById(docId).select('-password');
+
+        if(!docData.available){
+         return res.json ({success: false, message:'Doctor Not Available'})
+        }
+         
+        let slots_booked = docData.slots_booked;
+
+        ////cchecking forslots availability 
+          
+        if(slots_booked[slotDate]){
+            if(slots_booked[slotDate].includes(slotTime) ){
+                return res.json({success:false, message:'Doctor Slot not available' })
+            }else{
+                slots_booked[slotDate].push(slotTime)
+            }
+        }else{
+            slots_booked[slotDate] = [];
+            slots_booked[slotDate].push(slotTime)
+        }
+        
+        const userData = await userModel.findById(userId).select('-password')
+        
+        /// not want the history of slots booked 
+        delete docData.slots_booked;
+
+        const appointmentData ={
+            userId,
+            docId,
+            userData,
+            docData,
+            amount:docData.fees,
+            slotTime,
+            slotDate,
+            date: Date.now()
+        }
+
+        const newAppointment = new appointmentModel(appointmentData);
+        await newAppointment.save();
+
+        ///// update new  slots data in doctors data 
+        
+        await doctorModel.findByIdAndUpdate(docId,{slots_booked})
+
+        res.json({ success: true, message:'appointment Booked'})
+
+    } catch (error) {
+        console.log('error', error);
+        return res.json({success:false, message:error.message })
+    }
+}
+
+
+export {registerUser, loginUser, getProfile, updateProfile, bookAppointment};
