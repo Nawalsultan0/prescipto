@@ -1,5 +1,5 @@
 import express from  'express';
-import { bookAppointment, cancelAppointment, getProfile, listAppointment, loginUser, registerUser, updateProfile } from '../controllers/userController.js';
+import { bookAppointment, cancelAppointment, getProfile, onlinePayment  ,listAppointment, loginUser, registerUser, updateProfile } from '../controllers/userController.js';
 import authUser from '../middleware/authUser.js';
 import upload from '../middleware/multer.js'
 
@@ -14,4 +14,5 @@ userRouter.post('/update-profile', upload.single('image'), authUser , updateProf
 userRouter.post('/booked-appointment',authUser, bookAppointment )
 userRouter.get('/appointment',authUser, listAppointment)
 userRouter.post('/cancel-appointment',authUser, cancelAppointment)
+userRouter.post('/payment-razorpay',authUser, onlinePayment )
 export default userRouter

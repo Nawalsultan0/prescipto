@@ -54,6 +54,24 @@ const MyAppointment = () => {
         toast.error(error.message)
       }
     }
+      
+     const appointmentRazorpay = async (appointmentId) => {
+      try {
+         const {data} = await axios.post( backendUrl+'/api/user/payment-razorpay',{appointmentId},{headers:{token}});
+         if(data.success){
+          console.log(data.order)
+         }else{
+          toast.error(data.message)
+         }
+     
+     
+        } catch (error) {
+     
+          console.log(error)
+          toast.error(error.message) 
+      }
+
+     }
 
       
     useEffect(() => {
@@ -64,6 +82,7 @@ const MyAppointment = () => {
 
     }, [token])
     
+  
 
   return(
     <div>
@@ -87,7 +106,7 @@ const MyAppointment = () => {
               <div className='flex flex-col gap-2 justify-end ' >
                 { !item.cancelled &&
 
-                <button className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-primary hover:text-white  transition-all duration-300 ' >Pay Online</button>
+                <button onClick={()=>appointmentRazorpay(item._id)}  className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-primary hover:text-white  transition-all duration-300 ' >Pay Online</button>
 
                 }
                 {

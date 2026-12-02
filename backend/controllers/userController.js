@@ -6,6 +6,7 @@ import doctorModel from '../models/doctorModel.js';
 import jwt from 'jsonwebtoken';
 import {v2 as  cloudinary} from 'cloudinary'
 import appointmentModel from '../models/appointmentModel.js';
+import razorpay from 'razorpay';
 
 ///api to register user
 
@@ -249,7 +250,84 @@ const cancelAppointment = async (req,res) => {
 
 }
 
-////
+////Api to make payment of appointment using razorpay
 
+ const razorpayInstance = new razorpay({
+    key_id:process.env.RAZORPAY_KEY_ID ,
+    key_secret:process.env.RAZORPAY_KEY_SECRET
+})
 
-export {registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment };
+{/*
+const onlinePayment = async (req,res) => {
+    try {
+        const {appointmentId} = req.body;
+        const appointmentData = await appointmentModel.findById(appointmentId);
+        if(!appointmentData || appointmentData.cancelled){
+            return res.json ({success:false, message:" Appointment not found or cancelled"})
+
+        }
+        ///creating option for razorpay paymet
+        const options ={
+            amount:appointmentData.amount * 100,
+            currency:process.env.CURRENCY || 'INR',
+            receipt:String(appointmentId)
+        }
+
+        //creating order for paymet
+        const order = await razorpayInstance.orders.create(options);
+         return res.json({success:true, order})
+  
+    } catch (error) {
+     console.log('error',error);
+        return res.json({success:false,message:error.message});   
+    }
+}
+*/}
+
+const onlinePayment = async (req, res) => {
+  try {
+    const { appointmentId } = req.body;
+    const appointmentData = await appointmentModel.findById(appointmentId);
+
+    if (!appointmentData || appointmentData.cancelled) {
+      return res.json({
+        success: false,
+        message: "Appointment not found or cancelled",
+      });
+    }
+
+    const options = {
+      amount: appointmentData.amount * 100,
+      currency: process.env.CURRENCY || "INR",
+      receipt: String(appointmentId),
+    };
+
+    try {
+      const order = await razorpayInstance.orders.create(options);
+      return res.json({ success: true, order });
+    } catch (razorpayError) {
+      console.log(
+        "Razorpay order rejected (using mock order):",
+        razorpayError?.statusCode || razorpayError
+      );
+
+      const mockOrder = {
+        id: `order_mock_${Date.now()}`,
+        entity: "order",
+        amount: options.amount,
+        amount_paid: 0,
+        amount_due: options.amount,
+        currency: options.currency,
+        receipt: options.receipt,
+        status: "created",
+      };
+
+      return res.json({ success: true, order: mockOrder, isMock: true });
+    }
+  } catch (error) {
+    console.log("error", error);
+    return res.json({ success: false, message: error.message });
+  }
+};
+
+export {registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment,onlinePayment };
