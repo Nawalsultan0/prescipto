@@ -1,4 +1,5 @@
 
+import 'dotenv/config';
 import validator from 'validator';
 import bcrypt from 'bcrypt';
 import userModel from '../models/userModel.js';
@@ -6,7 +7,9 @@ import doctorModel from '../models/doctorModel.js';
 import jwt from 'jsonwebtoken';
 import {v2 as  cloudinary} from 'cloudinary'
 import appointmentModel from '../models/appointmentModel.js';
-import razorpay from 'razorpay';
+//import razorpay from 'razorpay';
+import Stripe from "stripe";
+
 
 ///api to register user
 
@@ -251,12 +254,12 @@ const cancelAppointment = async (req,res) => {
 }
 
 ////Api to make payment of appointment using razorpay
-
+{/*}
  const razorpayInstance = new razorpay({
     key_id:process.env.RAZORPAY_KEY_ID ,
     key_secret:process.env.RAZORPAY_KEY_SECRET
 })
-
+/*}
 {/*
 const onlinePayment = async (req,res) => {
     try {
@@ -282,7 +285,7 @@ const onlinePayment = async (req,res) => {
         return res.json({success:false,message:error.message});   
     }
 }
-*/}
+
 
 const onlinePayment = async (req, res) => {
   try {
@@ -328,6 +331,55 @@ const onlinePayment = async (req, res) => {
     console.log("error", error);
     return res.json({ success: false, message: error.message });
   }
-};
+}; */}
 
-export {registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment,onlinePayment };
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+// Create checkout session
+const paymentStripe = async (req, res) => {
+  try {
+    const { appointmentId } = req.body;
+    const { origin } = req.headers;
+    const appt = await appointmentModel.findById(appointmentId);
+
+    if (!appt || appt.cancelled) {
+      return res.json({ success: false, message: "Appointment not found or cancelled" });
+    }
+8
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      success_url: `${origin}/verify?success=true&appointmentId=${appt._id}`,
+      cancel_url: `${origin}/verify?success=false&appointmentId=${appt._id}`,
+      line_items: [{
+        price_data: {
+          currency: (process.env.CURRENCY || "usd").toLowerCase(),
+          product_data: { name: `Appointment with ${appt.docData.name}` },
+          unit_amount: appt.amount * 100,
+        },
+        quantity: 1,
+      }],
+      
+    });
+   
+    res.json({ success: true, session_url: session.url });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};   
+
+// Verify payment after redirect
+
+const verifyStripe = async (req, res) => {
+  try {
+    const { appointmentId, success } = req.body;
+    if (success === "true") {
+      await appointmentModel.findByIdAndUpdate(appointmentId, { payment: true });
+      return res.json({ success: true, message: "Payment Successful" });
+    }
+    res.json({ success: false, message: "Payment Failed" });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+export {registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment, paymentStripe, verifyStripe };
