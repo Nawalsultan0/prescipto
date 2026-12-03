@@ -5,6 +5,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import jwt from 'jsonwebtoken';
 import Doctor from "../models/doctorModel.js";
 import doctorModel from '../models/doctorModel.js';
+import appointmentModel from '../models/appointmentModel.js';
 
 ////// api for adding doctor 
 
@@ -112,15 +113,18 @@ const allDoctors = async (req,res)=>{
   }
 }
 
+
+
+
 ///API to get all Appointments list  for admin pannel
-const  allAppointments = async (req, res)=>{
+const  appointmentsAdmin = async (req, res) =>{
 try {
-  const doctors = await doctorModel.find({}).select('-password');
-  res.json({success: true , doctors})
+  const appointments = await  appointmentModel.find({});
+  res.json({success: true , appointments })
 } catch (error) {
  console.log("error", error)
     return res.json({success:false, message:error.message}) 
 }
 }
 
-export {addDoctor,loginAdmin,allDoctors , allAppointments }
+export {addDoctor,loginAdmin,allDoctors , appointmentsAdmin }

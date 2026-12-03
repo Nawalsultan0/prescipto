@@ -60,7 +60,7 @@ const AdminContextProvider = (props) =>{
 
             if(data.success){
                 setappointments(data.appointments)
-                toast.success(data.message)
+                 console.log(data.appointments)
             }else{
                 toast.error(data.message)
             }
