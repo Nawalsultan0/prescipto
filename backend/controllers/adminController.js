@@ -112,4 +112,15 @@ const allDoctors = async (req,res)=>{
   }
 }
 
-export {addDoctor,loginAdmin,allDoctors }
+///API to get all Appointments list  for admin pannel
+const  allAppointments = async (req, res)=>{
+try {
+  const doctors = await doctorModel.find({}).select('-password');
+  res.json({success: true , doctors})
+} catch (error) {
+ console.log("error", error)
+    return res.json({success:false, message:error.message}) 
+}
+}
+
+export {addDoctor,loginAdmin,allDoctors , allAppointments }

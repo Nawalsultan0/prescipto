@@ -2,13 +2,30 @@ import React, { useContext, useState, useEffect } from 'react'
 import { AppContext } from '../Context/AppContext'
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { useNavigate,useSearchParams } from 'react-router-dom';
 
 const MyAppointment = () => {
  
 
    const { backendUrl,token, getDoctorsData } = useContext(AppContext);
+   const navigate = useNavigate();
+   const [searchParams] = useSearchParams();
+   const success = searchParams.get("success");
+   const appointmentId = searchParams.get("appointmentId");
    const [appointments, setappointments] = useState([])
-   const months = ["", "Jan" , "Feb", "March", "Apr", "May", "Jun", "Jul", "Aug", "Sep","Oct", "Nov", "Dec" ] ;
+   const months =  ["", 
+                   "Jan" ,  
+                   "Feb", 
+                   "Mar", 
+                   "Apr", 
+                   "May", 
+                   "Jun", 
+                   "Jul", 
+                   "Aug", 
+                   "Sep",
+                   "Oct", 
+                   "Nov", 
+                   "Dec" ] ;
 
 
    const SLotDateFomat = (slotDate)=>{
@@ -33,8 +50,14 @@ const MyAppointment = () => {
         toast.error(error.message)
       }
     }
+    useEffect(() => {
+      
+      if(token){
+        getUserAppointments()
+      }
 
-  
+    }, [token])
+      
     const cancelAppointment = async (appointmentId) => {
       try {
         //console.log(appointmentId);
@@ -77,13 +100,12 @@ const MyAppointment = () => {
     */}
 
 
-     const appointmentRazorpay = async (appointmentId) => {
+     const appointmentStripe = async (appointmentId) => {
       try {
          const {data} = await axios.post( backendUrl+'/api/user/payment-stripe',{appointmentId},{headers:{token}});
          if(data.success){
           const { session_url } = data;
           window.location.replace(session_url);
-         // console.log(data.order)
           
          }else{
           toast.error(data.message)
@@ -98,16 +120,39 @@ const MyAppointment = () => {
 
      }
 
-      
-    useEffect(() => {
-      
-      if(token){
-        getUserAppointments()
-      }
-
-    }, [token])
+     
     
-  
+     useEffect(() => {
+    if (!token || !appointmentId || success === null) return;
+     
+      const verifyStripe = async () => {
+       try {
+         const {data} = await axios.post( 
+          backendUrl +
+          '/api/user/verify-stripe',
+           {appointmentId, success}, 
+           {headers:{token}} );
+          
+         if(data.success){
+          toast.success(data.message);
+          getUserAppointments();
+
+         }else{
+          toast.error(data.message);
+         }
+
+       } catch (error) {
+        console.log(error);
+        toast.error(error.message);
+       }
+       finally{
+        navigate('/my-appointment',{ replace: true });
+       }
+     };
+      verifyStripe();
+    
+   }, [token, appointmentId, success]);
+       
 
   return(
     <div>
@@ -129,15 +174,19 @@ const MyAppointment = () => {
              </div>
              <div></div>
               <div className='flex flex-col gap-2 justify-end ' >
+                {
+                  !item.cancelled && item.payment && 
+                  <button className=' sm:min-w--48 py-2 border border-primary rounded text-primary bg-indigo-50'  >Paid</button>
+                }
                 { !item.cancelled && !item.payment &&
 
-                <button onClick={()=>appointmentRazorpay(item._id)}  className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-primary hover:text-white  transition-all duration-300 ' >Pay Online</button>
+                <button onClick={()=>appointmentStripe(item._id)}  className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-primary hover:text-white  transition-all duration-300 ' >Pay Online</button>
 
                 }
                 {
                   !item.cancelled &&
                   <button onClick={()=>cancelAppointment(item._id)} 
-                className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white  transition-all duration-300 ' >Cancel Appointment</button>
+                className='text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white  transition-all duration-300 ' >Cancel Appointment</button>
                 }
                 {
                   item.cancelled &&

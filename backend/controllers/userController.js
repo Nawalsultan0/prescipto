@@ -346,11 +346,11 @@ const paymentStripe = async (req, res) => {
     if (!appt || appt.cancelled) {
       return res.json({ success: false, message: "Appointment not found or cancelled" });
     }
-8
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      success_url: `${origin}/verify?success=true&appointmentId=${appt._id}`,
-      cancel_url: `${origin}/verify?success=false&appointmentId=${appt._id}`,
+      success_url: `${origin}/my-appointment?success=true&appointmentId=${appt._id}`,
+      cancel_url: `${origin}/my-appointment?success=false&appointmentId=${appt._id}`,
       line_items: [{
         price_data: {
           currency: (process.env.CURRENCY || "usd").toLowerCase(),
@@ -374,7 +374,8 @@ const verifyStripe = async (req, res) => {
   try {
     const { appointmentId, success } = req.body;
     if (success === "true") {
-      await appointmentModel.findByIdAndUpdate(appointmentId, { payment: true });
+      const orderInfo = await appointmentModel.findByIdAndUpdate(appointmentId, { payment: true });
+      //console.log("orderInfo", orderInfo); 
       return res.json({ success: true, message: "Payment Successful" });
     }
     res.json({ success: false, message: "Payment Failed" });
