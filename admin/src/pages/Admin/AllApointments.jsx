@@ -9,7 +9,7 @@ import {assets} from "../../assets/assets_admin/assets"
 const AllApointments = () => {
 
   const {  aToken,appointments, setappointments,
-    getAllAppointments} = useContext(AdminContext)
+    getAllAppointments,cancelAppointment} = useContext(AdminContext)
      
     const {calculateAge,SLotDateFomat, currency } = useContext(AppContext)
     useEffect(() => {
@@ -52,7 +52,11 @@ const AllApointments = () => {
             <img className="w-8 rounded-full " src={item.docData.image} alt="" /> <p>{item.docData.name}</p>
           </div>
            <p>{currency}{item.amount}</p>
-           <img src={ assets.cancel_icon } alt="" />
+           {item.cancelled?
+           <p  className=" text-red-400 text-xs font-medium" >Cancelled</p>
+           :
+           <img onClick={()=>cancelAppointment(item._id)} className="w-10 cursor-pointer" src={ assets.cancel_icon } alt="" />
+           }
         </div>
       ))
      }

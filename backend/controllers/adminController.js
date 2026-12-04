@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import Doctor from "../models/doctorModel.js";
 import doctorModel from '../models/doctorModel.js';
 import appointmentModel from '../models/appointmentModel.js';
+import userModel from '../models/userModel.js';
 
 ////// api for adding doctor 
 
@@ -127,4 +128,65 @@ try {
 }
 }
 
-export {addDoctor,loginAdmin,allDoctors , appointmentsAdmin }
+///API to cancel appointment 
+const appointmentCancel = async (req,res)=>{
+  
+      try {
+          const {appointmentId} = req.body;
+       
+          const appointmentData  = await appointmentModel.findById(appointmentId)
+  
+    //// verify appointment user 
+
+  
+      await appointmentModel.findByIdAndUpdate(appointmentId,{cancelled:true})
+  
+      // releasing doctor slot 
+  
+      const {docId, slotDate, slotTime} = appointmentData;
+  
+      const doctorData = await doctorModel.findById(docId)
+  
+      let slots_booked = doctorData.slots_booked;
+  
+      slots_booked[slotDate] = slots_booked[slotDate].filter( e => e !== slotTime)
+  
+      await doctorModel.findByIdAndUpdate(docId,{slots_booked})
+      res.json({success:true, message: "Appointment Cancelled"})
+  
+      } catch (error) {
+          console.log('error',error);
+          return res.json({success:false,message:error.message});
+      }
+  
+  
+}
+
+///API to get dashboard for admin ppannel 
+ const adminDashboard = async (req,res)=>{
+        
+        try {
+          const appointments = await appointmentModel.find({});
+          const users = await userModel.find({});
+          const doctors = await doctorModel.find({});
+
+
+          //sum of all patients appointment and doctors 
+          const dashData={
+           doctors:doctors.length,
+           patients:users.length,
+           appointments:appointments.length,
+           latestAppointments:appointments.reverse().slice(0,5)// get latest 5 appointments 
+          }
+          return res.json({success:true, dashData});
+
+
+        } catch (error) {
+           console.log('error',error);
+          return res.json({success:false,message:error.message});
+        }
+
+      } 
+
+
+export {addDoctor,loginAdmin,allDoctors , appointmentsAdmin , appointmentCancel, adminDashboard }

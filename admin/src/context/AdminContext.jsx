@@ -12,6 +12,8 @@ const AdminContextProvider = (props) =>{
    const [doctors, setdoctors] = useState([])
     
    const [appointments, setappointments] = useState([])
+
+   const [dashData, setdashData] = useState(false);
     
   const backendUrl = import.meta.env.VITE_BACKEND_URL
 
@@ -69,6 +71,44 @@ const AdminContextProvider = (props) =>{
     }
   }
 
+  const cancelAppointment = async (appointmentId) => {
+    try {
+
+        const {data} = await axios.post(backendUrl + '/api/admin/cancel-appointment',{appointmentId} ,{headers:{aToken}})
+
+        if(data.success){
+            toast.success(data.message)
+            getAllAppointments()
+
+        }else{
+            toast.error(data.message)
+        }
+        
+    } catch (error) {
+         toast.error(error.message)   
+    }
+  }
+
+    const getDashData = async()=>{
+        try {
+            
+            const {data} = await axios.get( 
+                backendUrl + 
+                '/api/admin/dashboard', 
+                {headers:{aToken}} )
+               
+                if(data.success){
+                 setdashData(data.dashData);
+                 console.log(data.dashData);
+                }else{
+                    toast.error(data.message);
+                }
+
+        } catch (error) {
+            console.log(error)
+            toast.error(error.message)
+        }
+    }
 
 
     const value = {
@@ -79,6 +119,9 @@ const AdminContextProvider = (props) =>{
     changeAvailability,
     appointments, setappointments,
     getAllAppointments, 
+    cancelAppointment,
+    dashData,
+    getDashData
 }
 return (
     <AdminContext.Provider value={value}  >

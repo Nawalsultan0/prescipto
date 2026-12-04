@@ -130,10 +130,11 @@ const updateProfile = async (req,res) => {
             const imageUpload = await cloudinary.uploader.upload(imageFile.path, {resource_type:'image'} )
              const imageUrl = imageUpload.secure_url;
 
-             await userModel.findByIdAndUpdate(userId,{image:imageUrl})
+            await userModel.findByIdAndUpdate(userId,{image:imageUrl});     
 
 
          }
+        
           res.json({success: true , message:"Profile Updated"})
 
     } catch (error) {
