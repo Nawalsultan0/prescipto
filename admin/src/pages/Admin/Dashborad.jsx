@@ -1,10 +1,12 @@
 import { useContext, useEffect } from "react"
 import { AdminContext } from "../../context/AdminContext"
 import { assets } from "../../assets/assets_admin/assets"
+import { AppContext } from "../../context/AppContext";
 
 const Dashborad = () => {
 
-  const {dashData, getDashData, aToken , cancelAppointment} = useContext(AdminContext)
+  const {dashData, getDashData, aToken , cancelAppointment} = useContext(AdminContext);
+  const { SLotDateFomat} = useContext(AppContext);
 
 
     useEffect(() => {
@@ -58,15 +60,19 @@ const Dashborad = () => {
          
            {
             dashData.latestAppointments.map((item, index)=>(
-              <div key={index} >
+              <div className=" flex items-center px-6 py-3 gap-3 hover:bg-gray-100 " key={index} >
 
-                <img src={item.docData.image} alt="" />
+                <img className=" rounded-full w-10 " src={item.docData.image} alt="" />
                  
-                 <div>
-                  <p>{item.docData.name}</p>
-                  <p>{item.slotDate}</p>
+                 <div className="flex-1 text-sm " >
+                  <p className="text-gray-800  font-medium " >{item.docData.name}</p>
+                  <p className="text-gray-600" >{SLotDateFomat(item.slotDate)}</p>
                  </div>
-
+                  {item.cancelled?
+                  <p  className=" text-red-400 text-xs font-medium" >Cancelled</p>
+                    :
+                  <img onClick={()=>cancelAppointment(item._id)} className="w-10 cursor-pointer" src={ assets.cancel_icon } alt="" />
+           }
               </div>
 
             ))
