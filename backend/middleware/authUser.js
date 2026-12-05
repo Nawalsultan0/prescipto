@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 
 
 
-////admin authentication middleware
+//// User authentication middleware
 const authUser = async (req, res, next) => {
     
     try {
@@ -13,7 +13,7 @@ const authUser = async (req, res, next) => {
         }
         const token_decode = jwt.verify(token,process.env.JWT_SECRET)
 
-        req.userId = token_decode.id
+        req.docId = token_decode.id
         next();
 
     } catch (error) {

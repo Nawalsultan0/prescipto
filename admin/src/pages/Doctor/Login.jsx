@@ -1,19 +1,21 @@
-import {assets} from "../assets/assets_admin/assets"
+//import assets from "../../assets/assets_admin/assets"
 import { useContext, useState } from "react"
-import { AdminContext } from "../context/AdminContext";
+//import { AdminContext } from "../context/AdminContext";
 import axios from 'axios';
-  import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify';
 import { data } from "autoprefixer";
-
+import { AdminContext } from "../../context/AdminContext"
+import {assets} from "../../assets/assets_admin/assets"
+import { DoctorContext } from "../../context/DoctorContext";
 
 const Login = () => {
 
   
   const [state, setstate] = useState('Admin');
-  const { setaToken,backendUrl  } = useContext(AdminContext);
+  const {setaToken,backendUrl  } = useContext(AdminContext);
   const [email, setemail] = useState('');
   const [password, setpassword] = useState('')
-  
+  const { dToken,setdToken, } = useContext(DoctorContext);
 
 
 const onSubmitHandler = async(event)=>{
@@ -34,6 +36,15 @@ const onSubmitHandler = async(event)=>{
      else{
      toast.error(data.message);
     }
+   }else{
+     const {data} = await axios.post(backendUrl + '/api/doctor/login', {email, password});
+     if(data.success){
+      localStorage.setItem( 'dToken' ,data.token)
+      setdToken(data.token);
+      console.log(data.token);
+     }else{
+      toast.error(data.message)
+     }
    }
   
   } catch (error) {

@@ -1,14 +1,15 @@
 import doctorModel from "../models/doctorModel.js";
 import bcrypt from 'bcrypt';
 import jwt from "jsonwebtoken";
-
+import appointmentModel from '../models/appointmentModel.js';
+import userModel from '../models/userModel.js';
 
 const changeAvailability = async (req, res) => {
 
     try {
-      const {docId} = req.body;
+      const docId = req.docId;
 
-      const docData = await doctorModel.findById(docId);
+      const docData = await doctorModel.findById({docId});
       await doctorModel.findByIdAndUpdate(docId,{available: !docData.available })
       res.json({success:true, message:"Availiability changed" })
 
@@ -59,4 +60,22 @@ const logindoctor =async (req, res)=>{
 
 }
 
-export {changeAvailability,doctorList, logindoctor}
+///API to get doctor appointments for doctor pannel 
+
+const appointmentDcotor = async (req,res)=>{
+  try{
+     const docId  = req.docId;
+     const appointments = await appointmentModel.find({docId})
+
+     return res.json({success:true, appointments});
+
+  }catch (error){
+      console.log(error);
+        return res.json({success: false, message: error.message})
+    }
+
+}
+
+
+
+export {changeAvailability,doctorList, logindoctor, appointmentDcotor}
