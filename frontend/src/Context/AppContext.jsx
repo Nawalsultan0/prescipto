@@ -27,6 +27,7 @@ const AppContextProvider =(props)=>{
     const {data} = await axios.get( backendUrl + '/api/user/get-profile', {headers:{token}}  )
     if(data.success){
         setuserData(data.userData)
+        console.log(data.userData)
     }else{
         toast.error(data.message)
     }
@@ -71,7 +72,7 @@ const AppContextProvider =(props)=>{
     useEffect(() => {
       
     if(token){
-      loadUserProfileData();
+      loadUserProfileData()
     }else{
         setuserData(false)
     }

@@ -67,7 +67,7 @@ const loginUser = async (req,res) => {
     try {
         
     const { email, password} = req.body;
-    const user = await userModel.findOne({email})
+    const user = await userModel.findOne({email});
     if(!user){
         return res.json({success:false , message: "User does not exist"});
     }
@@ -96,7 +96,7 @@ const getProfile = async (req, res) => {
         //so change header into user id we need middlwwaer
          
         const userData = await userModel.findById(userId).select('-password') 
-         return res.json({success: true , userData})
+         return res.json({success:true , userData})
 
 
     } catch (error) {

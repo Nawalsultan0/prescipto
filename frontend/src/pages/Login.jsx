@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 
 const Login = () => {
 
-     const [ State , setState ] =  useState('Sign Up')
+     const [State , setState ] =  useState('Sign Up')
      const [email, setemail] = useState('')
      const [password, setpassword] = useState('')
 
@@ -20,8 +20,8 @@ const Login = () => {
 
      
 
-    const  onSubmitHandler = async (e)=>{
-     e.preventDefault();
+    const  onSubmitHandler = async (event)=>{
+     event.preventDefault();
      try {
       if(State === 'Sign Up'){
       const {data} = await axios.post(backendUrl + '/api/user/register', {name, password, email})
@@ -32,10 +32,11 @@ const Login = () => {
         toast.error(data.message)
       }
       }else{
-        const {data} = await axios.post(backendUrl + '/api/user/login', {  password, email})
+        const {data} = await axios.post(backendUrl + '/api/user/login', {password, email})
       if(data.success){
         localStorage.setItem('token',data.token)
         settoken(data.token)
+
       }else{
         toast.error(data.message)
       }
@@ -50,7 +51,7 @@ const Login = () => {
        if(token){
         navigate('/')
        }
-     }, [token])
+     }, [token, navigate])
      
     
   return (
@@ -65,19 +66,19 @@ const Login = () => {
               && 
                <div className='w-full'>
               <p>Full Name</p>
-              <input className=' border border-zinc-300 rounded  w-full p-2 mt-1' type="text" onChange={(e)=>setname(e.target.value) } value={name}  requird   />
+              <input className=' border border-zinc-300 rounded  w-full p-2 mt-1' type="text" onChange={(e)=>setname(e.target.value) } value={name}  required   />
             </div>
              
 
            }
             <div className='w-full' >
               <p>Eamil</p>
-              <input className=' border border-zinc-300 rounded  w-full p-2 mt-1' type="email" onChange={(e)=>setemail(e.target.value) } value={email}  requird   />
+              <input className=' border border-zinc-300 rounded  w-full p-2 mt-1' type="email" onChange={(e)=>setemail(e.target.value) } value={email}  required   />
             </div>
             
             <div className='w-full' >
               <p>Password</p>
-              <input className=' border border-zinc-300 rounded w-full p-2 mt-1' type="password" onChange={(e)=>setpassword(e.target.value) } value={password}  requird   />
+              <input className=' border border-zinc-300 rounded w-full p-2 mt-1' type="password" onChange={(e)=>setpassword(e.target.value) } value={password}  required   />
             </div>
              <button type='submit' className=' bg-primary text-white w-full py-2 rounded-md text-base'>
               { State === 'Sign Up' ? "Create Account" : "Login" }</button>
