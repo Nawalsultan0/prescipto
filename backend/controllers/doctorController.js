@@ -156,7 +156,7 @@ const doctorDashboard = async (req,res)=>{
           latestAppointments:appointments.reverse().slice(0,5)
         }
         
-         res.json({success:true, dashData});
+         res.json({success:true,dashData});
      
   }
 catch(error){
@@ -165,4 +165,39 @@ catch(error){
 }
 }
 
-export {changeAvailability,doctorList, logindoctor, appointmentDcotor, appointmentCompleted, appointmentCancel, doctorDashboard}
+///API to get doctor profile for doctor pannel 
+
+const doctorProfile = async (req,res) =>{
+  try{
+     const docId = req.docId;
+     
+     const profileData = await doctorModel.findById(docId).select('-password');
+     
+     return res.json({success:true, profileData });
+
+  }catch(error){
+    console.log(error);
+    return res.json({success:false, message: error.message});
+  }
+}
+ const updateDoctorProfile = async (req,res) =>{
+  try {
+    const docId = req.docId;
+    const  {name, address, available, fees } = req.body;
+
+    await doctorModel.findByIdAndUpdate(docId ,{name, address, available, fees})
+    
+    return res.json({success:true, message: "Profile Updated "})
+
+    
+  } catch (error) {
+   console.log(error);
+    return res.json({success:false, message: error.message}); 
+  }
+ }
+
+export {changeAvailability,
+     doctorList, logindoctor, 
+     appointmentDcotor, appointmentCompleted, 
+     appointmentCancel, doctorDashboard, 
+     doctorProfile, updateDoctorProfile}

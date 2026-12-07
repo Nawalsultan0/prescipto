@@ -158,7 +158,7 @@ const MyAppointment = () => {
     <div>
       <p  className=' pb-3 mt-12 font-medium text-zinc-700  border-b '  >My Appointment</p>
       <div>
-        {appointments.slice(0,3).map((item, index)=>(
+        {appointments.slice(0,5).map((item, index)=>(
            
            <div className='grid grid-cols-[1fr_2fr] gap-4  sm:flex sm:gap-6 py-2 border-b  '  key={index}>
             <div>
@@ -175,25 +175,32 @@ const MyAppointment = () => {
              <div></div>
               <div className='flex flex-col gap-2 justify-end ' >
                 {
-                  !item.cancelled && item.payment && 
+                  !item.cancelled && item.payment && !item.isCompleted &&
                   <button className=' sm:min-w--48 py-2 border border-primary rounded text-primary bg-indigo-50'  >Paid</button>
                 }
-                { !item.cancelled && !item.payment &&
+                { !item.cancelled && !item.payment && !item.isCompleted &&
 
                 <button onClick={()=>appointmentStripe(item._id)}  className=' text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-primary hover:text-white  transition-all duration-300 ' >Pay Online</button>
 
                 }
                 {
-                  !item.cancelled &&
+                  !item.cancelled && !item.isCompleted &&
                   <button onClick={()=>cancelAppointment(item._id)} 
                 className='text-sm text-stone-500  text-centre sm: min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white  transition-all duration-300 ' >Cancel Appointment</button>
                 }
                 {
-                  item.cancelled &&
-                  <button className='sm: min-w-48 py-2 border border-rounded-500 rounded text-red-500  ' >
+                  item.cancelled && !item.isCompleted &&
+                  <button className='sm:min-w-48 py-2 border border-rounded-500 rounded text-red-500  ' >
                   Appointment Cancelled
                   </button>
 
+                }
+                {
+                  item.isCompleted &&
+                  <button className='sm:min-w-48 py-2 border border-rounded-500 rounded text-green-500  ' >
+                   Completed
+                  </button>
+                  
                 }
               </div>
              </div>

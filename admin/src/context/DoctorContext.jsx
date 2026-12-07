@@ -16,6 +16,8 @@ const DoctorContextProvider = (props) =>{
 
       const [dashData, setdashData] = useState(false)
 
+      const [profileData, setprofileData] = useState(false)
+
 
       const getAppointments = async () => {
         try {
@@ -82,6 +84,7 @@ const DoctorContextProvider = (props) =>{
             console.log(data.dashData);
            }else{
             toast.error(data.message)
+             
            }
             
         } catch (error) {
@@ -89,6 +92,23 @@ const DoctorContextProvider = (props) =>{
             toast.error(error.message);
         }
       }
+
+
+       const getProfileData = async () => {
+         try {
+            const{data} =  await axios.get(backendUrl +  '/api/doctor/profile' ,{headers:{dToken}})
+            if(data.success){
+                setprofileData(data.profileData);
+                console.log(data.profileData)
+            }else{
+                toast.error(data.message)
+            }
+         } catch (error) {
+            console.log(error);
+            toast.error(error.message);
+        
+         }
+       }
 
     const value = {
      backendUrl, 
@@ -98,6 +118,8 @@ const DoctorContextProvider = (props) =>{
      cancelAppointment, completeAppointment,
      dashData, setdashData,
      getDashboard,
+      profileData, setprofileData,
+      getProfileData,
 }
 return (
     <DoctorContext.Provider value={value}  >

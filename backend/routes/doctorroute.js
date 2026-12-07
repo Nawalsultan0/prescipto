@@ -1,5 +1,5 @@
 import express from 'express'
-import { doctorList, logindoctor, appointmentDcotor, appointmentCompleted, appointmentCancel, doctorDashboard  } from '../controllers/doctorController.js';
+import { doctorList, logindoctor, appointmentDcotor, appointmentCompleted, updateDoctorProfile ,appointmentCancel, doctorDashboard, doctorProfile  } from '../controllers/doctorController.js';
 import authDoctor from '../middleware/authDoctor.js';
 
 
@@ -13,6 +13,8 @@ doctorRouter.get('/appointments', authDoctor, appointmentDcotor );
 doctorRouter.post('/complete-appointment', authDoctor, appointmentCompleted );
 doctorRouter.post('/cancel-appointment', authDoctor, appointmentCancel );
 doctorRouter.get('/dashboard', authDoctor, doctorDashboard )
+doctorRouter.get('/profile', authDoctor ,  doctorProfile )
+doctorRouter.post('/update-profile', authDoctor , updateDoctorProfile )
 
 
 
