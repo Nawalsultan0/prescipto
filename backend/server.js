@@ -32,8 +32,11 @@ app.get('/',(req, res)=>{
 })
 
 
-
+if (!process.env.VERCEL){
 app.listen(port, ()=>(
     console.log("server is working ", port)
 
  ) )
+}
+
+export default app;
